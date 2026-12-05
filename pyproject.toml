@@ -1,0 +1,58 @@
+[project]
+name = "pepstudy"
+version = "0.1.0"
+description = "Who decides? An analysis of the Python Enhancement Proposal (PEP) process at a pinned commit."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[project.scripts]
+pepstudy = "pepstudy.cli:main"
+
+[dependency-groups]
+dev = ["ruff==0.17.6"]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort (import order)
+    "B",    # flake8-bugbear (likely bugs)
+    "UP",   # pyupgrade (modern syntax)
+    "SIM",  # flake8-simplify
+    "PTH",  # use pathlib instead of os.path
+    "S",    # flake8-bandit (security)
+    "N",    # pep8-naming
+    "RUF",  # ruff-specific rules
+    "C4",   # comprehensions
+    "PL",   # pylint
+    "D",    # pydocstyle (docstrings)
+]
+ignore = [
+    # S603/S607: we deliberately call the `git` executable via subprocess with a fixed
+    # argument list (never a shell string). `git` is a declared part of the toolchain.
+    "S603",
+    "S607",
+    # D203/D213 conflict with D211/D212; we use "no blank line before class docstring"
+    # and "summary on the first line".
+    "D203",
+    "D213",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
