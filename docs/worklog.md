@@ -280,3 +280,50 @@ uv run ruff format --check . && uv run ruff check .
 
 The first `report` run listed 4 links missing from `docs/links.md` (three new PEP 13 line
 ranges and the python-committers reply); added them.
+
+## 2026-12-06 — Step 7: Clean-environment test and Definition of Done
+
+**Exact Python version.** The README said "Python 3.13.x", but the assignment needs exact
+versions. Ubuntu 24.04 ships Python 3.12, so `uv sync` downloads uv 0.11.32's newest 3.13
+release, which is 3.13.14 (`uv python list 3.13 --only-downloads`). I pinned
+`.python-version` to `3.13.14` and rewrote the README toolchain table with exact versions
+(uv 0.11.32, Python 3.13.14, git 2.43.0, Ubuntu 24.04).
+
+**Clean test.** Pulling a Docker image was not possible in my environment, so I did the
+closest equivalent:
+
+- a new Linux user without root rights and with an empty home directory, and an environment
+  reduced to `HOME` and `PATH=~/.local/bin:/usr/bin:/bin` (plus network proxy settings);
+- `git clone https://github.com/PavaoVedo/pep-dynamics.git`, then the README commands word
+  for word: `uv sync`, `uv run pepstudy fetch`, `uv run pepstudy analyse`,
+  `uv run pepstudy report --check`, `uv run ruff format --check .`, `uv run ruff check .`.
+
+**Results.**
+
+- uv downloaded CPython 3.13.14 by itself, and the project installed and ran.
+- `report --check`: all 13 report blocks and the README block match the code; every report
+  link is in `docs/links.md`.
+- Ruff format and lint pass.
+- `git status` showed no generated files (`data/`, `output/`, `.venv/` are ignored).
+- Writes outside the repository: I created a marker file before the run and listed every
+  file newer than it with `find / -xdev -newer <marker>`. The only paths outside the
+  repository were `~/.cache/uv` and `~/.local/share/uv` (uv's cache and its Python), which
+  the assignment allows. Nothing in `~/.cache/matplotlib`, no `~/.gitconfig`.
+
+**Definition of Done, checked item by item.**
+
+- [x] README.md, LICENSE, .gitignore, .gitattributes, .editorconfig, docs/report.md,
+  docs/worklog.md, docs/links.md present.
+- [x] README: project, findings with key numbers, pinned commit, toolchain with exact
+  versions, how to run, code-quality checks, what is where.
+- [x] One pinned commit, recorded in README and report and hard-coded in `config.py`. Files
+  are read with `git show <commit>:<path>` from a bare clone; history stops at the commit.
+  Every link to a python/peps file uses the pinned commit (checked with grep: no `blob/main`).
+- [x] Dependencies pinned in `uv.lock` (and `==` versions in `pyproject.toml`).
+- [x] Clean run regenerates every number (see above).
+- [x] Nothing written outside the repository except uv's own cache; no root rights needed.
+- [x] No generated files committed (`git ls-files` checked).
+- [x] Ruff configured in `pyproject.toml` with a non-default rule set, pinned, passing.
+- [x] Report has Parts 1 to 4; numbers come from generated blocks verified by `--check`.
+- [x] Every report link is in `docs/links.md` with access date (verified by `--check`).
+- [x] Worklog kept step by step; commit history shows the project being built over time.
