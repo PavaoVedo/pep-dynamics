@@ -5,7 +5,9 @@ description = "Who decides? An analysis of the Python Enhancement Proposal (PEP)
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = [
+    "matplotlib==3.11.2",
+]
 
 [project.scripts]
 pepstudy = "pepstudy.cli:main"

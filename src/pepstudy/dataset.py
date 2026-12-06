@@ -49,6 +49,7 @@ class Pep:
     python_version: str
     authors: list[str] = field(default_factory=list)
     has_delegate: bool = False
+    delegates: list[str] = field(default_factory=list)
     has_sponsor: bool = False
     discussions_to: str = ""
     resolution: str = ""
@@ -164,6 +165,13 @@ def build(log: CleaningLog) -> list[Pep]:
                 created=parse_pep_date(headers["Created"]),
                 python_version=headers.get("Python-Version", ""),
                 has_delegate="BDFL-Delegate" in headers or "PEP-Delegate" in headers,
+                # Header renamed from BDFL-Delegate to PEP-Delegate in 2020; read either.
+                delegates=[
+                    name
+                    for name, _ in split_authors(
+                        headers.get("PEP-Delegate", headers.get("BDFL-Delegate", ""))
+                    )
+                ],
                 has_sponsor="Sponsor" in headers,
                 discussions_to=headers.get("Discussions-To", ""),
                 resolution=headers.get("Resolution", ""),
@@ -179,7 +187,10 @@ def build(log: CleaningLog) -> list[Pep]:
 def write_csv(peps: list[Pep]) -> None:
     """Write output/peps.csv with one row per PEP (authors joined with "; ")."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    rows = [asdict(p) | {"authors": "; ".join(p.authors)} for p in peps]
+    rows = [
+        asdict(p) | {"authors": "; ".join(p.authors), "delegates": "; ".join(p.delegates)}
+        for p in peps
+    ]
     with (OUTPUT_DIR / "peps.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
