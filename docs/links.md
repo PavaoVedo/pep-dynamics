@@ -76,3 +76,7 @@
 | https://pyfound.blogspot.com/2022/05/the-2022-python-language-summit-f.html | 2026-12-06 | Part 3: Language Summit 2022 presentation of the idea |
 | https://python.org/downloads/release/python-3120 | 2026-12-06 | Part 3: Python 3.12.0 release page (2023-10-02) |
 | https://www.python.org/pipermail/new-bugs-announce/2023-March/050090.html | 2026-12-06 | Part 3: CPython issue gh-102856 opened (2023-03-20) |
+| https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L80-L87 | 2026-12-06 | Part 4: PEP 13, council should use its powers as little as possible |
+| https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L94-L95 | 2026-12-06 | Part 4: PEP 13, deliberations public "whenever possible" |
+| https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L49-L87 | 2026-12-06 | Part 4: PEP 13 Mandate and Powers, the aims of the new process |
+| https://www.python.org/pipermail/python-committers/2018-July/005719.html | 2026-12-06 | Part 4: reply to the BDFL's retirement predicting a committee would be slower |

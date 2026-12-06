@@ -226,6 +226,27 @@ patterns but does not list individual authors.
 | steering-council | 65 | 19 | 35 (53.8%) |
 <!-- END delegates -->
 
+Who made the accept/reject decisions (withdrawals are the authors' own choice, so they are not
+counted), and how often the decision post is linked from the PEP:
+
+<!-- BEGIN deciders -->
+| Decided in era | Accepted or rejected | No delegate (top authority) | Named delegate | Has Resolution link |
+|---|---:|---:|---:|---:|
+| BDFL | 309 | 268 (86.7%) | 41 (13.3%) | 84 (27.2%) |
+| transition | 8 | 8 (100.0%) | 0 (0.0%) | 0 (0.0%) |
+| steering-council | 202 | 145 (71.8%) | 57 (28.2%) | 147 (72.8%) |
+<!-- END deciders -->
+
+Authorship concentration within each era:
+
+<!-- BEGIN eras_concentration -->
+| Created in era | PEPs | Authors | Authorships held by the era's top 10 | PEPs with an era top-10 author | PEPs with 2+ authors |
+|---|---:|---:|---:|---:|---:|
+| BDFL | 468 | 219 | 225 (34.4%) | 197 (42.1%) | 125 (26.7%) |
+| transition | 12 | 21 | 19 (63.3%) | 8 (66.7%) | 5 (41.7%) |
+| steering-council | 268 | 198 | 115 (23.8%) | 96 (35.8%) | 103 (38.4%) |
+<!-- END eras_concentration -->
+
 What changed after the switch from the BDFL to the Steering Council:
 
 - **Volume and newcomers went up.** PEPs per year and first-time authors per year are both
@@ -238,8 +259,13 @@ What changed after the switch from the BDFL to the Steering Council:
   of these PEPs is still open, and some of them will be rejected or withdrawn later.
 - **Accepting got slower; saying no got faster.** The median time to accept is longer under
   the Steering Council, while rejection and withdrawal are faster.
-- **Delegation stayed concentrated.** In both eras about half of all delegations go to just
-  three people.
+- **Delegation became more common, but stayed concentrated.** The share of accept/reject
+  decisions made by a named delegate roughly doubled, yet in both eras about half of all
+  delegations go to just three people.
+- **Decisions became more traceable.** Most steering-council-era decisions have a
+  `Resolution` link to the decision post; most BDFL-era decisions do not.
+- **Authorship spread out.** The top ten authors of each era hold a smaller share of that
+  era's authorships under the Steering Council, and more PEPs have several authors.
 - **The transition era is tiny** (a few months and a dozen PEPs, almost all of them the
   governance proposals themselves), so its numbers should not be read as a trend.
 
@@ -292,10 +318,13 @@ Least trusted first:
 3. **Distinct and first-time authors.** People are matched by name, merged only when accents
    differ or the same email is used. A person who changed their name and email would count
    twice, and two different people with the same name would count once.
-4. **Discourse share.** This only counts the `Discussions-To` header. Older PEPs were
+4. **Who decided.** "No delegate" is read from the PEP header. Before the `BDFL-Delegate`
+   header came into use (PEP 1 text from 2012), delegation was not recorded, so the BDFL-era
+   share decided "by the top authority" is an upper bound.
+5. **Discourse share.** This only counts the `Discussions-To` header. Older PEPs were
    discussed on mailing lists that are linked elsewhere in the text, so the BDFL-era value
    says "the header was not used", not "there was no discussion".
-5. **Status counts and outcome shares (all time)** are the most reliable: they come straight
+6. **Status counts and outcome shares (all time)** are the most reliable: they come straight
    from headers that the PEP repository validates with its own linter.
 
 ## Part 3: Trace one change — PEP 701, f-strings in the grammar
@@ -352,4 +381,101 @@ steering-council-era median for accepted PEPs in Part 2's era table.
 
 ## Part 4: Interpretation
 
-TODO
+Each claim below points back to the evidence: **P1** = Part 1 (documents), **P2** = Part 2
+tables (named by their block, e.g. *deciders*), **P3** = Part 3 (the PEP 701 trace).
+
+### Where decision-making power actually sits
+
+On paper, power is spread out: anyone can write a PEP and anyone can comment (P1, author and
+discussion rows). In practice, the power to say **yes or no** sits with a very small group,
+and that group renews itself.
+
+- **Formally, a five-person council decides**, and it is elected only by the core team, which
+  admits its own new members by a two-thirds vote (P1, Steering Council and core team rows;
+  [PEP 13](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L240-L272)). Users, tool authors and other implementations are named as the
+  *audience* of PEPs, but have no vote (P1, last row).
+- **The council decides most PEPs itself.** In the steering-council era, about seven in ten
+  accept/reject decisions name no delegate (P2 *deciders*). PEP 13 asks the council to rule
+  on individual PEPs as little as possible and to set up processes instead
+  ([PEP 13, Powers](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L80-L87)). Delegation has grown, but the council is still the default
+  decider rather than the exception.
+- **When power is delegated, it goes to a few experts.** About half of all delegations go to
+  just three people, in both eras (P2 *delegates*). Delegation spreads the work, but within a
+  narrow circle (typically packaging and typing specialists, through the PEP-Delegate role and
+  the Typing and Packaging Councils in P1).
+- **The roles overlap.** In PEP 701, one author was a council member (and abstained), the
+  council member who announced the decision was also the release manager for the version that
+  shipped it, and the authors implemented the change themselves (P3, stages 5 to 7). The
+  process separates *roles*, but the same few *people* can hold several of them.
+
+### How open is the process in practice?
+
+**Open to entering, narrow to deciding.**
+
+- Participation is wide and has widened. 370 people have written a PEP, and more than half of
+  them wrote only one (P2 *participation*). Under the Steering Council, first-time authors per
+  year roughly doubled, and the top ten authors hold a smaller share of authorships than in
+  the BDFL era (P2 *eras_participation*, *eras_concentration*).
+- But there are new gates. Since 2019 a PEP without a core-developer author needs a
+  **sponsor** (P1). That is a mentoring role, but it is also a gate that only insiders can
+  open, and four in ten new PEPs now carry one (P2 *eras_roles*). PEP 701 shows the insiders'
+  route: an idea floated on python-dev and at the core-developer Language Summit, with no
+  sponsor needed (P3, stages 1 to 3).
+- The **discussion is public, the decision is not**. Comments happen in an open Discourse
+  thread (P1, P3 stage 4). The decision itself is taken in a council meeting and announced
+  later, in PEP 701's case two weeks later and with no reasoning (P3 stage 5). PEP 13 asks
+  for public deliberation only "whenever possible" ([PEP 13](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L94-L95)).
+- Much of the "no" is **attrition, not rejection**. Roughly one in three negative outcomes
+  is a withdrawal by the authors, and withdrawals take the longest of all, about two years
+  (P2 *outcomes*, *timing*). Many proposals end because their authors give up, not because
+  someone decided against them.
+
+### Where the bottlenecks are
+
+Using course vocabulary: the process has two **quality gates** (the editors' check of form,
+then the council's acceptance decision, P1 lifecycle) and is paced by an annual **cadence**,
+the feature freeze at each beta 1 (P1 release-manager row; P3 stage 7).
+
+1. **The acceptance gate is the slow step, and it got slower.** The median time to acceptance
+   rose from the BDFL era to the steering-council era (P2 *eras_timing*), while rejections and
+   withdrawals got faster. One elected council reaches agreement on a "yes" more slowly than
+   one person did; a "no" seems easier to agree on.
+2. **A growing open backlog.** One in five PEPs created under the Steering Council is still
+   Draft or Deferred (P2 *eras_outcomes*). The volume of PEPs per year also rose (P2
+   *eras_participation*), so the same five-person gate faces more work.
+3. **The "definition of done" is not maintained.** PEP 1 defines *Final* as "implementation
+   merged" ([PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L416-L418)). In practice the status is updated in batches, sometimes
+   years late: PEP 701 shipped in 2023 and was marked Final in 2026 (P3 stage 8), and the
+   history contains nine such catch-up commits (P2 cleaning, `housekeeping`). The real "done"
+   signal is the release, not the PEP status.
+
+### Why the process changed, and did it change as intended?
+
+**Why.** The change was not planned process improvement. It was triggered by the BDFL's
+personal decision to step down right after the fight over PEP 572 ("assignment
+expressions"), which he named in his
+[announcement](https://mail.python.org/pipermail/python-committers/2018-July/005664.html).
+The data shows that timing: PEP 572 was marked Accepted on 2018-07-11, the day before the
+announcement (P2 spot checks). The governance PEPs that followed were decided together in one
+commit, and PEP 1 was rewritten for the Steering Council in February 2019 (P2 change points,
+spot checks). The single point of failure was the decision-maker, so the project replaced a
+person with an elected body.
+
+**Did the data move the way the project intended?** PEP 13's mandate asks the council to make
+contributing "as accessible, inclusive, and sustainable as possible", to set up decision
+processes for PEPs, and to rule on individual PEPs as little as possible
+([PEP 13, Mandate and Powers](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L49-L87)). Against those aims:
+
+| Aim | What the data shows | Evidence |
+|---|---|---|
+| More accessible, sustainable contribution | **Yes.** More PEPs and more first-time authors per year; less concentrated authorship; more co-authored PEPs. | P2 *eras_participation*, *eras_concentration* |
+| Defined, traceable decision process | **Yes.** The share of decisions with a `Resolution` link to the decision post rose sharply; sponsors and Discourse became standard. | P2 *deciders*, *eras_roles* |
+| Rule on individual PEPs as little as possible | **Partly.** The share of delegated decisions roughly doubled, but the council still decides most PEPs itself, and delegations go to the same few people. | P2 *deciders*, *delegates* |
+| (Not a stated aim) speed | **Slower to say yes.** Acceptance takes longer than under the BDFL, and the open backlog is larger. One core developer predicted this when the BDFL resigned: a committee would [slow Python's evolution down](https://www.python.org/pipermail/python-committers/2018-July/005719.html). | P2 *eras_timing*, *eras_outcomes* |
+
+In short: the Steering Council made the PEP process **wider and more transparent at the
+entrance** and **more traceable at the exit**, while the actual power to decide stayed with a
+small, self-renewing group, and the decision step became the main bottleneck. These
+conclusions depend on the measurement limits in Part 2: decision dates are status edits, and
+recent PEPs are still open, so the steering-council era's figures are less settled than the
+BDFL era's.

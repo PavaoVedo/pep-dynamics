@@ -237,3 +237,46 @@ links, which I then added with their access date and purpose.
 **What went wrong.** The GitHub API (`gh api`) was not available in my environment, so I could
 not query pull requests directly. I verified the CPython commits from git history instead, and
 link to commits (permalinks) rather than pull-request pages.
+
+## 2026-12-06 — Step 6: Part 4 (interpretation) and README findings
+
+**What I did.** Wrote Part 4. Before writing, I listed the claims I wanted to make and
+checked which ones Parts 1 to 3 could not yet support. Two needed new numbers, so I added
+two generated tables to `metrics.py` instead of writing numbers by hand:
+
+- `deciders`: per decision era, how many accept/reject decisions name a delegate, and how many
+  have a `Resolution` link. Withdrawals are left out because the authors decide those.
+- `eras_concentration`: per creation era, the share of authorships held by that era's top 10
+  authors, and the share of PEPs with 2+ authors.
+
+Both are in Part 2 ("Change over time") and are referenced from Part 4.
+
+**README findings.** The README summary contains key numbers. So that they also come from the
+code, the summary is a generated block (`summary` in `metrics.py`). `pepstudy report` now
+fills marked blocks in both `docs/report.md` and `README.md`, and `report --check` verifies
+both.
+
+**Why the process changed: sources.** The BDFL's retirement email (python-committers,
+2018-07-12) names the fight over PEP 572 as the reason. One reply in the same thread
+predicted a committee would slow Python's evolution down; Part 4 compares this prediction
+with the timing data. Both links are in `docs/links.md`.
+
+**Decisions.**
+
+- Every Part 4 claim refers to a named Part 2 table or a Part 1/Part 3 row, as the assignment
+  requires. Course vocabulary (quality gates, cadence, definition of done) is used only to
+  describe what was observed, not to map the project onto a framework.
+- The "who decided" numbers read the delegate headers. Delegation before about 2012 was not
+  recorded in headers, so the BDFL-era "decided by the top authority" share is an upper
+  bound. This is added to the "What these numbers do and do not measure" list.
+
+**Checks.**
+
+```sh
+uv run pepstudy report
+uv run pepstudy report --check   # 13 report blocks + 1 README block match; links OK
+uv run ruff format --check . && uv run ruff check .
+```
+
+The first `report` run listed 4 links missing from `docs/links.md` (three new PEP 13 line
+ranges and the python-committers reply); added them.
