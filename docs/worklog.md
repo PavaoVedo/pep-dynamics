@@ -190,3 +190,50 @@ uv run ruff format . && uv run ruff check .
 **What went wrong.** Ruff flagged three unneeded `noqa: E402` comments in `charts.py`; removed.
 My first `--check` test showed exit status 0 because I piped the output through `tail`, which
 hides the exit status; running it without the pipe gave 1, as expected.
+
+## 2026-12-06 — Step 5: Part 1 (stakeholder map) and Part 3 (trace of PEP 701)
+
+**Part 1.** Read PEP 1 and PEP 13 *at the pinned commit*
+(`git --git-dir data/peps.git show <commit>:peps/pep-0001.rst`) and the devguide page
+"Changing Python". Every citation is a permalink to the pinned commit with a line range
+(`...pep-0001.rst?plain=1#L331-L351`), so it points to the exact text I used, even if PEP 1
+changes later. Line numbers were taken from the file at the pinned commit.
+
+**Part 3: choice of PEP.** I chose PEP 701 (f-strings in the grammar, Python 3.12) because it
+is a Standards Track PEP, accepted and released, decided in the steering-council era, and every
+stage has public evidence.
+
+**How I checked each link.**
+
+- Python/peps commits: read from my bare clone (`git log`, `git show`); full hashes used.
+- CPython commits: made a history-only clone (no file contents), outside this repository
+  (in a scratch folder, not part of the project):
+  `git clone --filter=tree:0 --no-checkout --single-branch --branch main https://github.com/python/cpython.git`.
+  Then `git log --grep=gh-102856` found the implementation commits, and
+  `git fetch --filter=tree:0 origin tag v3.12.0a7 v3.12.0b1 v3.12.0` plus
+  `git merge-base --is-ancestor 1ef61cf7 <tag>` showed that the change is in 3.12.0b1 and
+  3.12.0 but not in 3.12.0a7. So users first got it in beta 1 (2023-05-22, the feature freeze
+  date in PEP 693).
+- Discourse, mailing lists, the PSF blog, docs.python.org and python.org: opened each page and
+  checked that it shows what the report says (date, author role, content).
+
+**Findings worth noting.**
+
+- The SC's own February 2023 notes say PEP 701 was accepted at the 2023-02-27 meeting, but
+  the public post (and the PEP's `Resolution` date and status change) came on 2023-03-14.
+- The decision post says one co-author, an SC member, did not vote (PEP 13: members with a
+  conflict of interest must abstain).
+- PEP 701 stayed "Accepted" until 2026-06-15, although it shipped in October 2023. It was set
+  to Final by housekeeping commit f866e774, which is already on the Part 2 exclusion list.
+  This confirms the decision to date decisions by the first *Accepted*, not by *Final*.
+
+**Privacy (assignment section 8).** Parts 1 and 3 describe roles (author, SC member,
+implementer, release manager) and link to public records; no personal information is added.
+
+**New check.** `pepstudy report --check` now also fails if any URL in `docs/report.md` is
+missing from `docs/links.md` (`report.missing_links()`). The first run listed 60 missing
+links, which I then added with their access date and purpose.
+
+**What went wrong.** The GitHub API (`gh api`) was not available in my environment, so I could
+not query pull requests directly. I verified the CPython commits from git history instead, and
+link to commits (permalinks) rather than pull-request pages.

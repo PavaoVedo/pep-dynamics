@@ -7,7 +7,70 @@ Every table between `<!-- BEGIN … -->` and `<!-- END … -->` markers is gener
 
 ## Part 1: Stakeholder map
 
-TODO
+All citations point to the documents **at the pinned commit**, with line numbers, so they show
+exactly the text this analysis used: [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst) (PEP purpose and guidelines),
+[PEP 13](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst) (Python language governance), and the Python Developer's Guide page
+[Changing Python](https://devguide.python.org/developer-workflow/lang-changes/).
+
+### Who takes part, and what gives them their role
+
+| Role | Who | What they do in the process | Where the role comes from | Source |
+|---|---|---|---|---|
+| **Author (champion)** | Anyone. No membership is needed to propose a change. | Writes the PEP, tests the idea in public first, leads the discussion, builds consensus and records dissent. | PEP 1 itself: every PEP must have a champion. | PEP 1, [Start with an idea](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L120-L157), [What is a PEP?](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L11-L30) |
+| **Sponsor** | A core team member, PEP editor, Typing or Packaging Council member, or someone appointed by a council. | Required when no co-author qualifies. Guides the author through the process, like a mentor. Recorded in the `Sponsor` header. | PEP 1 (added in 2019, see Part 2). | PEP 1, [Finding a sponsor](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L160-L180) |
+| **PEP editors** | A GitHub team that joins by invitation of the current editors. | Check that a draft is sound, complete and well formed, assign the number, merge it, and change statuses. Publishing is explicitly *not* acceptance. | PEP 1. | PEP 1, [PEP Editors](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L106-L117), [Submitting a PEP](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L183-L245), [Editor workflow](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L775-L800) |
+| **Discussion participants** | Anyone. The thread must be public and follow the Code of Conduct. | Comment on the canonical thread, now usually the *PEPs* category on discuss.python.org (historically the python-dev mailing list). This feedback is "a critical part" of what the decision-makers consider. | PEP 1. | PEP 1, [Discussing a PEP](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L270-L328) |
+| **Steering Council (SC)** | 5 people, elected by the core team after each feature release. | **Final authority**: accepts or rejects PEPs, or delegates the decision. Votes by strict majority, and members with a conflict of interest must abstain. | PEP 13. Their authority comes from **election by the active core developers**, not from one person. | PEP 13, [Composition](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L43-L46), [Powers](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L67-L96), [Electing the council](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L98-L133); PEP 1, [Steering Council](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L79-L86), [Review & Resolution](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L331-L351) |
+| **PEP-Delegate** | A core developer (or other expert) who offers to decide, or is approached by the SC. | Holds the SC's authority to accept or reject one PEP. Can be asked to step down, which reverts the PEP to Draft. | Delegated by the SC (PEP 13 lets the SC delegate). The old name `BDFL-Delegate` is a "deprecated alias". | PEP 1, [Review & Resolution](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L346-L400) |
+| **Typing Council / Packaging Council** | Councils set up by PEP 729 and PEP 772. | For typing PEPs, the Typing Council gives the SC a recommendation. Members of both councils may sponsor PEPs. | Created by the SC through accepted PEPs. | PEP 1, [sponsor list](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L168-L175), [typing recommendation](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L352-L355) |
+| **Core team (core developers)** | People voted in by at least two-thirds of the core team. | Elect the SC and vote in new members. Have commit rights, so they **implement and merge** accepted changes into CPython. | PEP 13. Membership is granted by the existing core team. | PEP 13, [The core team](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L209-L272); PEP 1, [Core Developers](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L88-L93) |
+| **Implementers** | Usually the authors plus other core developers. | Build the reference implementation. A prototype is recommended *before* acceptance. When it is merged, the PEP becomes Final. | PEP 1. | PEP 1, [Submitting a PEP](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L263-L267), [Review & Resolution](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L416-L418) |
+| **Release manager** | One core developer per Python version (named in the release-schedule PEP). | Ships the accepted change to users in a release. Feature freeze is at beta 1. | Release-schedule PEP for each version, for example PEP 693 for 3.12. | [PEP 693](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0693.rst?plain=1#L17-L55) |
+| **BDFL (historical)** | Guido van Rossum, until July 2018. | Was the final decision-maker before the SC. | His personal authority as Python's creator, which PEP 1 contrasts with the SC's elected authority. | PEP 1, [Python's BDFL](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L95-L103) |
+| **Affected, with no formal role** | Python users and educators; developers of other implementations (PyPy and others); tool authors (editors, linters, formatters, type checkers); maintainers of third-party libraries. | Live with the result. They can comment in the public thread, but they have no vote. PEP 1 even names "developers of other implementations" as part of the primary *audience*, yet gives them no decision role. | — | PEP 1, [PEP Audience](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L33-L43); devguide, [Considerations](https://devguide.python.org/developer-workflow/lang-changes/#considerations) |
+
+The chain of authority is therefore: **core team → elects the Steering Council → which decides,
+or delegates to a PEP-Delegate**. The core team admits its own new members by vote
+([PEP 13, Membership](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L240-L272)), so the group that ultimately holds power renews
+itself.
+
+### Lifecycle of a proposal
+
+According to [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L120-L471) and the devguide's
+[Changing Python](https://devguide.python.org/developer-workflow/lang-changes/) page:
+
+1. **Idea.** Post it publicly first, usually in the *Ideas* category of discuss.python.org (a
+   specialised category for typing or packaging). The aim is to find out whether it is
+   "PEP-able" before anyone writes a PEP.
+2. **Sponsor.** If no author is a core developer (or other approved sponsor), find a sponsor.
+3. **Draft.** Open a pull request on python/peps with `Status: Draft`. The editors check form,
+   not merit, then assign a number and merge it.
+4. **Discussion.** A public thread is linked from the `Discussions-To` header. Major rewrites
+   get a new thread and a new `Post-History` entry.
+5. **Review and resolution.** The authors open a Steering Council issue. The SC (or a
+   PEP-Delegate) decides, and the decision is posted in the PEPs category and linked from the
+   `Resolution` header.
+6. **Implementation.** The reference implementation is merged into CPython, and the PEP
+   becomes Final.
+
+Statuses, and what each one means according to PEP 1
+([diagram](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001/process_flow.svg)):
+
+| Status | Meaning | Source |
+|---|---|---|
+| Draft | Submitted and numbered, under discussion. Not yet decided. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L183-L203) |
+| Accepted | Approved by the SC or delegate. The implementation must still be completed. Can still become Rejected or Withdrawn if implementation reveals a fundamental flaw, but only before it ships. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L416-L418), [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L461-L468) |
+| Provisional | "Provisionally accepted". Included in a release for feedback, and may still be Rejected or Withdrawn even after release. Discouraged where avoidable. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L420-L433) |
+| Final | The implementation is complete and merged into the main source repository. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L416-L418) |
+| Deferred | No progress is being made, or no PEP-Delegate can be found. An editor can return it to Draft. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L383-L387), [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L435-L438) |
+| Rejected | The decision-makers said no. Kept as a record so the idea is not proposed again without new arguments. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L440-L444) |
+| Withdrawn | **The authors themselves** gave up, for example because a competing proposal is better. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L440-L444) |
+| Superseded | Made obsolete by a later PEP (intended for Informational PEPs). | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L451-L453) |
+| Active | Informational or Process PEPs that are never "completed", such as PEP 1 itself. | [PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L470-L471) |
+
+PEP 1 gives three PEP types: Standards Track, Informational and Process
+([PEP Types](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L46-L75)). The repository also holds one `April Fool!` PEP that is outside
+the documented lifecycle; Part 2 handles it separately.
 
 ## Part 2: The process in data
 
@@ -235,9 +298,57 @@ Least trusted first:
 5. **Status counts and outcome shares (all time)** are the most reliable: they come straight
    from headers that the PEP repository validates with its own linter.
 
-## Part 3: Trace one change
+## Part 3: Trace one change — PEP 701, f-strings in the grammar
 
-TODO
+[PEP 701](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0701.rst) ("Syntactic formalization of f-strings") moved f-string parsing
+into Python's main grammar. It lifted old restrictions, such as reusing the same quotes,
+backslashes, comments and multi-line expressions inside `{}`. It is a Standards Track PEP
+decided in the steering-council era and released in Python 3.12.
+
+| # | Stage | Date | What happened | Roles | Primary evidence |
+|---|---|---|---|---|---|
+| 1 | First public proposal | 2021-09-20 | The future lead author announced on **python-dev** that he had started a project to move f-string parsing into the parser and grammar, and asked what changes people would want. The author of the original f-string PEP (PEP 498) replied in support. | Future author (core developer, SC member); community and core developers comment | [python-dev thread "f-strings in the grammar"](https://mail.python.org/archives/list/python-dev@python.org/thread/54N3MOYVBDSJQZTU6MTCPLUPIFSDN5IS) |
+| 2 | Pitch to core developers | April 2022 | Presented at the **Python Language Summit 2022**, a meeting of core developers, where it was well received. The PEP itself mentions this. | Author; core developers | [PSF blog: Language Summit 2022, f-strings](https://pyfound.blogspot.com/2022/05/the-2022-python-language-summit-f.html) |
+| 3 | PEP written and published | Created 2022-11-15; committed 2022-12-02 | The PEP was added to python/peps as a Draft. The authors include core developers, so **no sponsor** was required. | Four authors; PEP editors | [peps commit 242eb5f2](https://github.com/python/peps/commit/242eb5f2fea99acd080fc0023c438a5a80214728) |
+| 4 | Public discussion | 2022-12-19 to 2023-01 | A thread was opened in the **PEPs category** of discuss.python.org and linked from `Discussions-To`. A short python-dev post sent readers to it. The authors held a poll on quote reuse and folded the feedback into the PEP. | Authors; community (users, tool authors, core developers) | [Discourse thread](https://discuss.python.org/t/pep-701-syntactic-formalization-of-f-strings/22046); [python-dev announcement](https://mail.python.org/archives/list/python-dev@python.org/thread/IU4O3GFGWJ4FWXXC2TVB4CNPZI3KFBQM); [peps commit d547ef7e](https://github.com/python/peps/commit/d547ef7ef43190be69d13a87dd15f7983025cf26) "Incorporate feedback from the discussion thread" |
+| 5 | Decision | discussed 2023-02-13, accepted at the SC meeting of 2023-02-27; announced 2023-03-14 | The **Steering Council** accepted the PEP. One SC member posted the decision in the thread, noting that one co-author, himself an SC member, **did not vote**. The PEP was marked Accepted, with the `Resolution` header linking to that post. | Steering Council (decision-maker, one member recused); PEP editors | [SC February 2023 update](https://discuss.python.org/t/february-sc-update/25518); [acceptance post #119](https://discuss.python.org/t/pep-701-syntactic-formalization-of-f-strings/22046/119); [peps commit 2bc335d7](https://github.com/python/peps/commit/2bc335d7a4d459789c197ac5907461f820042b5c) "PEP 701: Mark it as accepted" |
+| 6 | Implementation | issue 2023-03-20; merged 2023-04-19; tokenizer 2023-05-21 | CPython issue gh-102856 tracked the work. The main change, "Initial implementation of PEP 701", was merged with the other authors and one more contributor as co-authors. The pure-Python `tokenize` module was rewritten by another co-author. | Authors as implementers (core developers with commit rights); one more contributor | [new-bugs-announce: issue 102856](https://www.python.org/pipermail/new-bugs-announce/2023-March/050090.html); [CPython commit 1ef61cf7](https://github.com/python/cpython/commit/1ef61cf71a218c71860ff6aecf0fd51edb8b65dc) (PR #102855); [CPython commit 6715f91e](https://github.com/python/cpython/commit/6715f91edcf6f379f666e18f57b8a0dcb724bf79) (tokenizer, PR #104323); [What's New entry, commit c45701e9](https://github.com/python/cpython/commit/c45701e9ef004a523ebb28f3be902b3cf2cf7a9b) |
+| 7 | Release to users | beta 2023-05-22; final 2023-10-02 | The change first reached users in **3.12.0 beta 1** (feature freeze), and in a stable release in **Python 3.12.0**. I checked both with `git merge-base --is-ancestor 1ef61cf7 v3.12.0b1` and `... v3.12.0` in a clone of CPython; the change is *not* in 3.12.0a7. | Release manager (named in PEP 693) | [PEP 693 schedule](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0693.rst?plain=1#L17-L55); [Python 3.12.0 release](https://python.org/downloads/release/python-3120); [What's New in Python 3.12](https://docs.python.org/whatsnew/3.12.html) |
+| 8 | Status set to Final | 2026-06-15 | The PEP was marked **Final** in a batch commit, more than 2½ years after the release. This is one of the housekeeping commits excluded from timing in Part 2. | PEP editors / maintainers | [peps commit f866e774](https://github.com/python/peps/commit/f866e77409305866038471574f075cd8d83eee9e) "Mark various accepted PEPs as Final" |
+
+### How this case matches and departs from the documented process
+
+**Matches PEP 1.**
+- The discussion happened in a public thread in the PEPs category, linked from
+  `Discussions-To` ([PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L270-L328)).
+- The Steering Council made the decision ([PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L346-L351)), and the `Resolution` header
+  links straight to the decision post, as PEP 1 requires ([PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L446-L449)).
+- An author who sat on the council abstained, as [PEP 13 requires](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L88-L93) for
+  conflicts of interest.
+- A prototype existed long before acceptance, as PEP 1 recommends ([PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L263-L267)).
+  The 2021 python-dev post already pointed to a working branch.
+
+**Departs from it, or shows what it leaves out.**
+1. *The idea did not start in the Ideas category.* It went python-dev → Language Summit →
+   PEP. That is an insiders' route: the summit is a meeting mainly of core developers, and the lead
+   author was already a core developer and SC member. For such authors the sponsor step does
+   not apply at all.
+2. *The decision was made in a meeting, then announced.* The SC's own notes record acceptance
+   on 2023-02-27, but the public post, and so the `Resolution` date and the status change,
+   came on 2023-03-14. The public post gives no reasoning. That reasoning stays inside the
+   council, which PEP 13 asks to hold deliberations in public "whenever possible"
+   ([PEP 13](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0013.rst?plain=1#L94-L96)).
+3. *"Final" was recorded years late.* PEP 1 says the status changes to Final once the
+   implementation is merged ([PEP 1](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0001.rst?plain=1#L416-L418)). Here that happened in April 2023 and the
+   feature shipped in October 2023, but the header said Accepted until June 2026. This is
+   exactly why Part 2 dates decisions by the first *Accepted* rather than by Final.
+4. *Small, overlapping groups.* The same few people appear as author, council member and
+   implementer, and the council member who posted the decision was also the 3.12 release
+   manager ([PEP 693](https://github.com/python/peps/blob/11c90dd248b4d144a8ded297c40d14685087730f/peps/pep-0693.rst?plain=1#L17-L20)). The process is open to comment,
+   but the key roles are held by a small group (see Part 4).
+
+PEP 701 took 119 days from `Created` to acceptance (`output/decisions.csv`), faster than the
+steering-council-era median for accepted PEPs in Part 2's era table.
 
 ## Part 4: Interpretation
 
