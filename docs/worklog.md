@@ -149,3 +149,44 @@ PEP 8016 (Accepted 2018-12-17) and PEP 8010 (Rejected the same day, same commit)
 **What I trust least.** "Days to decision" measures when a status line was edited, not when
 the decision was announced. Edits can lag announcements, and the `Created` date is set by the
 author, sometimes before the first public post.
+
+## 2026-12-06 — Step 4: Part 2 numbers, charts and a report check
+
+**What I did.** Wrote `metrics.py` (every Part 2 number, as named Markdown tables),
+`charts.py` (three PNG charts) and `report.py`. Added `matplotlib==3.11.2` (pinned in
+`pyproject.toml` and `uv.lock`). Added the `delegates` field to `dataset.py` (reads
+`PEP-Delegate`, or the older `BDFL-Delegate`; emails are stripped). Wrote Part 2 of the
+report.
+
+**Decisions.**
+
+- *No typed-in numbers.* The assignment says every number in the report must come from the
+  code. Each table in `docs/report.md` sits between `<!-- BEGIN name -->` / `<!-- END name -->`
+  markers. `pepstudy report` fills them from the code's output, and `pepstudy report --check`
+  compares them and exits with status 1 on any difference. I tested this by changing 748 to
+  749 in the report: `--check` reported the `snapshot` block as out of date and exited 1.
+- *Charts are not committed* (generated files). The report links to `output/*.png`, which
+  exist after `uv run pepstudy analyse`.
+- *Matplotlib cache.* By default matplotlib writes a font cache to `~/.cache/matplotlib`,
+  which is outside the repository. `charts.py` sets `MPLCONFIGDIR` to `output/.matplotlib`
+  before importing matplotlib. Checked: the cache file appears in `output/.matplotlib/`.
+- *"Most active authors"* = the top 10 by number of PEPs. Individual names are not printed
+  in the report (assignment section 8); only shares are.
+- *Era of a PEP:* outcome shares and roles use the era in which the PEP was *created* (a
+  cohort view); timing uses the era in which the *decision* was recorded.
+- *"Not accepted"* = rejected + withdrawn, as a share of decided PEPs. They are also shown
+  separately, because a rejection and a withdrawal are different outcomes.
+
+**Commands.**
+
+```sh
+uv add matplotlib && uv lock     # then pinned to ==3.11.2 in pyproject.toml
+uv run pepstudy analyse
+uv run pepstudy report
+uv run pepstudy report --check
+uv run ruff format . && uv run ruff check .
+```
+
+**What went wrong.** Ruff flagged three unneeded `noqa: E402` comments in `charts.py`; removed.
+My first `--check` test showed exit status 0 because I piped the output through `tail`, which
+hides the exit status; running it without the pipe gave 1, as expected.

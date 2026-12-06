@@ -30,14 +30,30 @@ Library dependencies are pinned in `uv.lock`.
 
 ## How to run
 
-From the repository root:
+From the repository root, in this order:
 
 ```sh
-uv sync                  # create .venv with the pinned dependencies
-uv run pepstudy fetch    # bare-clone python/peps into data/ and verify the pinned commit
-uv run pepstudy check    # sanity check: count PEP documents at the pinned commit (748)
-uv run pepstudy extract  # headers + git history -> output/peps.csv, decisions.csv, cleaning_log.md
+uv sync                        # 1. create .venv with the pinned dependencies (uv.lock)
+uv run pepstudy fetch          # 2. bare-clone python/peps into data/ and verify the pinned commit
+uv run pepstudy analyse        # 3. compute everything into output/ (CSVs, results.md, charts)
+uv run pepstudy report --check # 4. verify every generated table in docs/report.md matches
 ```
+
+Or steps 2 to 4 in one go: `uv run pepstudy all`.
+
+What each command does:
+
+| Command | Effect |
+|---|---|
+| `fetch` | `git clone --bare` of python/peps into `data/peps.git` (only if missing); checks the pinned commit exists |
+| `check` | Prints the pinned commit and the number of PEP documents (748) |
+| `extract` | Parses headers and history into `output/peps.csv`, `output/decisions.csv`, `output/cleaning_log.md` |
+| `analyse` | `extract`, then writes `output/results.md` and three charts (`output/*.png`) |
+| `report` | `analyse`, then copies the generated tables into `docs/report.md`; with `--check` it only compares and exits with status 1 on any difference |
+| `all` | `fetch`, then `report --check` |
+
+Everything is written inside the repository (`data/`, `output/`, `.venv/`); deleting the
+repository directory removes it all.
 
 ## Code-quality checks
 
