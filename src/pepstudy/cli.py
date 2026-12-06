@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 
-from pepstudy import dataset, gitrepo
+from pepstudy import dataset, gitrepo, history
 from pepstudy.cleaning import CleaningLog
 from pepstudy.config import OUTPUT_DIR, PINNED_COMMIT
 
@@ -21,10 +21,12 @@ def cmd_check() -> None:
 
 
 def cmd_extract() -> None:
-    """Parse every PEP header into output/peps.csv and log the cleaning decisions."""
+    """Parse headers and git history into output/ CSVs and log every cleaning decision."""
     log = CleaningLog()
     peps = dataset.build(log)
     dataset.write_csv(peps)
+    decisions = history.build(peps, log)
+    history.write_csv(decisions)
     (OUTPUT_DIR / "cleaning_log.md").write_text(log.to_markdown(), encoding="utf-8")
 
     authors = {a for p in peps for a in p.authors}
@@ -33,7 +35,9 @@ def cmd_extract() -> None:
     print("Status counts:")
     for status, count in Counter(p.status for p in peps).most_common():
         print(f"  {status:<12} {count:>4}")
-    print(f"Wrote {OUTPUT_DIR / 'peps.csv'} and {OUTPUT_DIR / 'cleaning_log.md'}")
+    timed = [d for d in decisions if d.days_to_decision is not None and not d.timing_excluded]
+    print(f"PEPs with a usable decision date: {len(timed)}")
+    print("Wrote peps.csv, decisions.csv and cleaning_log.md in output/")
 
 
 COMMANDS = {"fetch": cmd_fetch, "check": cmd_check, "extract": cmd_extract}
