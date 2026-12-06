@@ -14,6 +14,8 @@ import re
 from pepstudy.config import OUTPUT_DIR, REPO_ROOT
 
 REPORT = REPO_ROOT / "docs" / "report.md"
+README = REPO_ROOT / "README.md"
+SYNCED = (REPORT, README)  # files whose marked blocks are generated
 LINKS = REPO_ROOT / "docs" / "links.md"
 URL = re.compile(r"https?://[^\s)>|`\]]+")
 BLOCK = re.compile(
@@ -28,29 +30,31 @@ def write_results(blocks: dict[str, str]) -> None:
 
 
 def sync(blocks: dict[str, str], *, check: bool) -> bool:
-    """Update (or with check=True, only verify) the generated blocks in docs/report.md.
+    """Update (or with check=True, only verify) the generated blocks in the report and README.
 
-    Returns True if the report already matched. Unknown block names are an error, so a typo in
+    Returns True if every block already matched. Unknown block names are an error, so a typo in
     a marker cannot silently leave numbers unchecked.
     """
-    text = REPORT.read_text(encoding="utf-8")
-    found = [m["name"] for m in BLOCK.finditer(text)]
-    unknown = [n for n in found if n not in blocks]
-    if unknown:
-        raise SystemExit(f"Unknown block(s) in docs/report.md: {', '.join(unknown)}")
-
-    stale = [m["name"] for m in BLOCK.finditer(text) if m["body"] != blocks[m["name"]]]
-    if check:
-        for name in stale:
-            print(f"OUT OF DATE: block '{name}' in docs/report.md differs from the code's output")
-        if not stale:
-            print(f"OK: all {len(found)} generated blocks in docs/report.md match the code.")
-        return not stale
-
-    new = BLOCK.sub(lambda m: m[1] + blocks[m["name"]] + m[4], text)
-    REPORT.write_text(new, encoding="utf-8")
-    print(f"Updated {len(stale)} of {len(found)} generated blocks in docs/report.md.")
-    return not stale
+    all_ok = True
+    for path in SYNCED:
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(REPO_ROOT)
+        found = [m["name"] for m in BLOCK.finditer(text)]
+        unknown = [n for n in found if n not in blocks]
+        if unknown:
+            raise SystemExit(f"Unknown block(s) in {rel}: {', '.join(unknown)}")
+        stale = [m["name"] for m in BLOCK.finditer(text) if m["body"] != blocks[m["name"]]]
+        all_ok = all_ok and not stale
+        if check:
+            for name in stale:
+                print(f"OUT OF DATE: block '{name}' in {rel} differs from the code's output")
+            if not stale:
+                print(f"OK: all {len(found)} generated blocks in {rel} match the code.")
+            continue
+        new = BLOCK.sub(lambda m: m[1] + blocks[m["name"]] + m[4], text)
+        path.write_text(new, encoding="utf-8")
+        print(f"Updated {len(stale)} of {len(found)} generated blocks in {rel}.")
+    return all_ok
 
 
 def missing_links() -> list[str]:

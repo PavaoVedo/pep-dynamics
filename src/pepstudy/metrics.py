@@ -58,9 +58,55 @@ def compute(peps: list[Pep], decisions: list[Decision], log: CleaningLog) -> dic
         "eras_participation": _eras_participation(peps, created_era, sc_start),
         "eras_roles": _eras_roles(peps, created_era),
         "delegates": _delegates(peps, by_number),
+        "deciders": _deciders(peps, by_number),
+        "eras_concentration": _eras_concentration(peps, created_era),
         "cleaning": log.to_markdown(),
     }
+    blocks["summary"] = _summary(peps, decisions, timed)
     return blocks
+
+
+def _summary(peps: list[Pep], decisions: list[Decision], timed: list[Decision]) -> str:
+    """Key findings for the README, every number computed here."""
+    decided = [p for p in peps if p.outcome in DECIDED]
+    c = Counter(p.outcome for p in decided)
+    authors = Counter(a for p in peps for a in p.authors)
+    one = sum(1 for n in authors.values() if n == 1)
+
+    def median_days(outcome: str, era: str) -> int:
+        days = [
+            d.days_to_decision
+            for d in timed
+            if d.outcome == outcome and d.era == era and d.days_to_decision is not None
+        ]
+        return round(statistics.median(days))
+
+    def delegated_share(era: str) -> str:
+        by_number = {d.number: d for d in decisions}
+        ar = [
+            p
+            for p in peps
+            if p.outcome in {"accepted", "rejected"}
+            and p.number in by_number
+            and by_number[p.number].era == era
+        ]
+        return pct(sum(1 for p in ar if p.delegates), len(ar))
+
+    return (
+        f"- Of {len(decided)} decided PEPs, {pct(c['accepted'], len(decided))} were accepted, "
+        f"{pct(c['rejected'], len(decided))} rejected by the decision-makers and "
+        f"{pct(c['withdrawn'], len(decided))} withdrawn by their own authors.\n"
+        f"- {len(authors)} people have written a PEP; {pct(one, len(authors))} of them wrote "
+        "only one.\n"
+        "- After the BDFL era ended (2018) and the Steering Council took over (2019), the median "
+        f"time to accept a PEP rose from {median_days('accepted', 'BDFL')} to "
+        f"{median_days('accepted', 'steering-council')} days, while rejections got faster "
+        f"({median_days('rejected', 'BDFL')} to {median_days('rejected', 'steering-council')} "
+        "days).\n"
+        "- Delegated accept/reject decisions rose from "
+        f"{delegated_share('BDFL')} to {delegated_share('steering-council')}, but power stays "
+        "with a small, self-renewing group: the council still decides most PEPs itself.\n"
+    )
 
 
 def _snapshot(peps: list[Pep], timed: list[Decision]) -> str:
@@ -291,6 +337,79 @@ def _delegates(peps: list[Pep], decisions: dict[int, Decision]) -> str:
             "Decided PEPs with a delegate",
             "Distinct delegates",
             "Delegations held by the top 3",
+        ],
+        rows,
+    )
+
+
+def _deciders(peps: list[Pep], decisions: dict[int, Decision]) -> str:
+    """Who decided: a named delegate, or the top authority (BDFL / Steering Council) directly.
+
+    Only accepted and rejected PEPs are counted: a withdrawal is the authors' own decision.
+    A PEP with no delegate header is counted as decided by the top authority.
+    """
+    rows = []
+    for name in ERAS:
+        decided = [
+            p
+            for p in peps
+            if p.outcome in {"accepted", "rejected"}
+            and p.number in decisions
+            and decisions[p.number].era == name
+        ]
+        delegated = sum(1 for p in decided if p.delegates)
+        resolution = sum(1 for p in decided if p.resolution)
+        top = len(decided) - delegated
+        rows.append(
+            [
+                name,
+                len(decided),
+                f"{top} ({pct(top, len(decided))})",
+                f"{delegated} ({pct(delegated, len(decided))})",
+                f"{resolution} ({pct(resolution, len(decided))})",
+            ]
+        )
+    return table(
+        [
+            "Decided in era",
+            "Accepted or rejected",
+            "No delegate (top authority)",
+            "Named delegate",
+            "Has Resolution link",
+        ],
+        rows,
+    )
+
+
+def _eras_concentration(peps: list[Pep], era: Callable[[Pep], str]) -> str:
+    """How concentrated authorship is within each era (top 10 authors of that era)."""
+    rows = []
+    for name in ERAS:
+        cohort = [p for p in peps if era(p) == name]
+        per_author = Counter(a for p in cohort for a in p.authors)
+        slots = sum(per_author.values())
+        top = [a for a, _ in per_author.most_common(TOP_N)]
+        top_slots = sum(per_author[a] for a in top)
+        with_top = sum(1 for p in cohort if any(a in top for a in p.authors))
+        multi = sum(1 for p in cohort if len(p.authors) > 1)
+        rows.append(
+            [
+                name,
+                len(cohort),
+                len(per_author),
+                f"{top_slots} ({pct(top_slots, slots)})",
+                f"{with_top} ({pct(with_top, len(cohort))})",
+                f"{multi} ({pct(multi, len(cohort))})",
+            ]
+        )
+    return table(
+        [
+            "Created in era",
+            "PEPs",
+            "Authors",
+            f"Authorships held by the era's top {TOP_N}",
+            f"PEPs with an era top-{TOP_N} author",
+            "PEPs with 2+ authors",
         ],
         rows,
     )
