@@ -66,9 +66,11 @@ def cmd_analyse() -> None:
 
 
 def cmd_report(*, check: bool) -> None:
-    """Copy the computed tables into docs/report.md (or with --check, only verify them)."""
-    if not report.sync(analyse(), check=check):
-        raise SystemExit(1 if check else 0)
+    """Copy the computed tables into docs/report.md (--check: only verify) and check links."""
+    blocks_ok = report.sync(analyse(), check=check)
+    links_ok = report.check_links()
+    if check and not (blocks_ok and links_ok):
+        raise SystemExit(1)
 
 
 def cmd_all() -> None:

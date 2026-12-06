@@ -14,6 +14,8 @@ import re
 from pepstudy.config import OUTPUT_DIR, REPO_ROOT
 
 REPORT = REPO_ROOT / "docs" / "report.md"
+LINKS = REPO_ROOT / "docs" / "links.md"
+URL = re.compile(r"https?://[^\s)>|`\]]+")
 BLOCK = re.compile(
     r"(<!-- BEGIN (?P<name>[a-z_]+) -->\n)(?P<body>.*?)(<!-- END (?P=name) -->)", re.S
 )
@@ -49,3 +51,20 @@ def sync(blocks: dict[str, str], *, check: bool) -> bool:
     REPORT.write_text(new, encoding="utf-8")
     print(f"Updated {len(stale)} of {len(found)} generated blocks in docs/report.md.")
     return not stale
+
+
+def missing_links() -> list[str]:
+    """Return every URL in docs/report.md that is not listed in docs/links.md."""
+    listed = set(URL.findall(LINKS.read_text(encoding="utf-8")))
+    used = URL.findall(REPORT.read_text(encoding="utf-8"))
+    return sorted({u for u in used if u not in listed})
+
+
+def check_links() -> bool:
+    """Print and return whether every link in the report appears in docs/links.md."""
+    missing = missing_links()
+    for url in missing:
+        print(f"MISSING from docs/links.md: {url}")
+    if not missing:
+        print("OK: every link in docs/report.md is listed in docs/links.md.")
+    return not missing
