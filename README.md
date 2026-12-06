@@ -33,15 +33,16 @@ It is hard-coded in [`src/pepstudy/config.py`](src/pepstudy/config.py).
 
 ## Toolchain
 
-Tested on Ubuntu 24.04 LTS with:
+Tested on Ubuntu 24.04 LTS (x86_64, also under WSL 2) with exactly these programs:
 
-| Tool | Version |
-|------|---------|
-| Python | 3.13.x (installed by uv from `.python-version`) |
-| uv | 0.11.32 |
-| git | 2.43.0 |
+| Tool | Version | Notes |
+|------|---------|-------|
+| uv | 0.11.32 | Installs Python and all libraries; install with `curl -LsSf https://astral.sh/uv/0.11.32/install.sh \| sh` |
+| Python | 3.13.14 | Pinned in `.python-version`; `uv sync` downloads it automatically if it is missing |
+| git | 2.43.0 | Called by the code to clone and read python/peps |
 
-Library dependencies are pinned in `uv.lock`.
+Nothing else is needed: no root rights, no system packages beyond these. Library dependencies
+(matplotlib 3.11.2 and its dependencies, Ruff 0.17.6) are pinned in `uv.lock`.
 
 ## How to run
 
@@ -67,8 +68,10 @@ What each command does:
 | `report` | `analyse`, then copies the generated tables into `docs/report.md` and the findings into `README.md`; with `--check` it only compares (and checks every report link is in `docs/links.md`), exiting with status 1 on any difference |
 | `all` | `fetch`, then `report --check` |
 
-Everything is written inside the repository (`data/`, `output/`, `.venv/`); deleting the
-repository directory removes it all.
+Everything the project creates is written inside the repository (`data/`, `output/`,
+`.venv/`, all git-ignored); deleting the repository directory removes it all. The only files
+outside it are uv's own cache (`~/.cache/uv`) and the Python that uv downloads
+(`~/.local/share/uv`). No root rights are needed.
 
 ## Code-quality checks
 
