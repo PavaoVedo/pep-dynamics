@@ -82,3 +82,70 @@ uv run ruff format . && uv run ruff check .
 
 **What went wrong.** Ruff flagged an unused `noqa` and a `str.split()` month list; fixed. I first
 used `datetime.strptime(..., "%b")`, then replaced it because `%b` depends on the locale.
+
+## 2026-12-05 — Step 3: Status history and decision dates from git
+
+**What I did.** Wrote `history.py`. One `git log` over the history up to the pinned commit
+lists every commit that adds or removes a `Status:` line in a PEP file, and from it I rebuild
+each PEP's sequence of statuses. `uv run pepstudy extract` now also writes
+`output/decisions.csv` (decision status, date, commit, days from `Created` to decision, era).
+
+**Command at the core:**
+
+```sh
+git --git-dir data/peps.git log 11c90dd248b4d144a8ded297c40d14685087730f --reverse \
+    --format='@@@ %H %aI' -p -U0 --no-renames -G'^Status:' \
+    -- ':(glob)**/pep-[0-9][0-9][0-9][0-9].*'
+```
+
+The pinned commit is the end point, so newer commits are never read. The glob covers both
+old locations (`pep-NNNN.txt` at the repository root) and the current one (`peps/`).
+Transitions are keyed by PEP number, so file moves and `.txt`→`.rst` renames do not create
+fake status changes.
+
+**Decisions.**
+
+- *Author date, not committer date:* `%aI` is when the change was written.
+- *Status aliases:* the history contains statuses that PEP 1 no longer defines, and typos:
+  `Incomplete`, `Draught`, `Approved`, `Acepted`, `Complete`, `Finished`, `Withdrawal`,
+  `Replaced`, `Postponed`. Each is mapped to its current equivalent (table in `history.py`).
+- *Decision date:* the first move into a status of the PEP's *current* outcome (accepted →
+  Accepted/Provisional/Final; rejected → Rejected; withdrawn → Withdrawn).
+  - First version used the first move into *any* decision status. Spot-checking PEP 289 showed
+    this was wrong: it was rejected in 2002, revived, and accepted in 2003, so it is Final
+    today. Fixed.
+  - `Final` usually records that a change shipped, often much later. It is used only when the
+    PEP never had `Accepted` (common before about 2005).
+- *Time to decision:* days from the `Created` header to the decision date.
+- *Housekeeping commits:* some commits change many statuses at once. I listed every commit
+  that records a decision for 3+ PEPs and read each message. Nine of them are catch-up
+  housekeeping, for example e31746e7 (2007): "Some are marked final years after the work was
+  completed and released; others are rejected after sitting idly for years". Their dates are
+  not decision dates, so those records are excluded from timing (hand-reviewed list in
+  `history.py`). I did not use a "≥ N PEPs per commit" rule, because some batch commits are
+  the decision itself, for example 5bd92c74 "Accept PEP 8016 and reject other governance
+  proposals".
+- *Born decided:* PEPs whose first recorded status is already the outcome (added to the
+  repository after being decided) have no usable decision date; excluded.
+- *Not timed:* open (Draft/Deferred), living (Active), April Fool and Superseded PEPs.
+
+**Process change points** (found in the docs and history, dates read from git by the code):
+
+- 2018-07-12: Guido van Rossum retires as BDFL (python-committers post, linked from PEP 8000).
+- 2019-02-21: PEP 1 updated for the Steering Council (83687f6e).
+- 2019-03-04: sponsors introduced (c58d32c3).
+- 2022-02-22: PEP 1 recommends discuss.python.org (b1e81ac1).
+
+Eras used: *BDFL* (before 2018-07-12), *transition* (until 2019-02-21), *steering-council*.
+
+**Spot-check by hand** against `git log` of each file: PEP 289 (Accepted 2003-10-28), PEP 572
+(Accepted 2018-07-11, the day before the BDFL retired), PEP 634 (Accepted 2021-02-08),
+PEP 8016 (Accepted 2018-12-17) and PEP 8010 (Rejected the same day, same commit), PEP 3000
+(only Final, in housekeeping commit 3cad6227 → excluded). All match.
+
+**Result.** 552 PEPs have a usable decision date (counts per exclusion rule in
+`output/cleaning_log.md`).
+
+**What I trust least.** "Days to decision" measures when a status line was edited, not when
+the decision was announced. Edits can lag announcements, and the `Created` date is set by the
+author, sometimes before the first public post.

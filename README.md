@@ -36,7 +36,7 @@ From the repository root:
 uv sync                  # create .venv with the pinned dependencies
 uv run pepstudy fetch    # bare-clone python/peps into data/ and verify the pinned commit
 uv run pepstudy check    # sanity check: count PEP documents at the pinned commit (748)
-uv run pepstudy extract  # parse every PEP header into output/peps.csv + output/cleaning_log.md
+uv run pepstudy extract  # headers + git history -> output/peps.csv, decisions.csv, cleaning_log.md
 ```
 
 ## Code-quality checks
